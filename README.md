@@ -21,7 +21,7 @@ and get answers grounded in the document — with page-level source references.
 ## Development status
 
 - [x] **Stage 1** — Project skeleton, central config, API schemas, dev environment
-- [ ] **Stage 2** — PDF text extraction + chunking
+- [x] **Stage 2** — PDF text extraction + chunking
 - [ ] **Stage 3** — Embeddings + ChromaDB vector store
 - [ ] **Stage 4** — RAG pipeline + LLM answer generation
 - [ ] **Stage 5** — FastAPI endpoints + Streamlit interface
