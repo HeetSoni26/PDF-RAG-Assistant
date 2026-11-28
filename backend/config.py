@@ -37,6 +37,9 @@ CHUNK_OVERLAP = 150   # characters shared between consecutive chunks, so ideas
 
 # --- Retrieval ------------------------------------------------------------
 TOP_K = 4             # number of chunks retrieved per question
+# Below this cosine similarity, we assume the document can't answer and skip
+# the LLM entirely (measured: on-topic ~0.4-0.55, off-topic ~0.09).
+MIN_SIMILARITY = 0.2
 
 # --- ChromaDB -------------------------------------------------------------
 CHROMA_PERSIST_DIR = str(BASE_DIR / "chroma_db")
