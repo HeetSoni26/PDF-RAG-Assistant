@@ -1,0 +1,39 @@
+"""API contract models (Pydantic).
+
+These define the exact shape of requests and responses exchanged between the
+FastAPI backend and the Streamlit frontend. Pydantic validates them at runtime,
+so a malformed request is rejected with a clear 422 before it ever reaches the
+pipeline.
+"""
+
+from pydantic import BaseModel, Field
+
+
+class UploadResponse(BaseModel):
+    """Returned after a successful (or failed) PDF upload/ingest."""
+
+    filename: str
+    pages: int = 0
+    chunks: int = 0
+    success: bool
+    message: str = ""
+
+
+class QueryRequest(BaseModel):
+    """Body sent by the frontend when the user asks a question."""
+
+    question: str = Field(..., min_length=1)
+
+
+class SourceRef(BaseModel):
+    """One source citation shown under an answer."""
+
+    page_number: int
+    snippet: str  # short excerpt of the retrieved chunk
+
+
+class QueryResponse(BaseModel):
+    """Answer + where it came from."""
+
+    answer: str
+    sources: list[SourceRef] = []

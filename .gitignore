@@ -1,0 +1,18 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# --- Virtual environment (thousands of files, never in git) ---
+venv/
+
+# --- Secrets ---
+.env
+
+# --- ChromaDB persisted vectors (generated locally at runtime) ---
+chroma_db/
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
