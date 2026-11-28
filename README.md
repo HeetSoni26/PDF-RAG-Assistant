@@ -1,28 +1,187 @@
-# PDF RAG Assistant
+# 📄 PDF RAG Assistant
 
-AI-powered document question-answering: upload a PDF, ask questions about it,
-and get answers grounded in the document — with page-level source references.
+AI-powered document question-answering. Upload a PDF, ask questions about it,
+and get answers **grounded in the document** — with **page-level source
+references** for every answer.
 
-> 🚧 Under active development. The full README (architecture, how embeddings
-> work, vector DB details, setup guide, screenshots) lands at submission.
+Built as a hands-on implementation of the complete RAG pipeline
+(Retrieval-Augmented Generation) without a heavy RAG framework, so every
+component is inspectable and explainable.
 
-## Stack
+| Upload & ask | Honest fallback |
+|--------------|-----------------|
+| ![Upload screen](screenshots/01_upload_screen.png) | ![Guardrail answer](screenshots/02_guardrail_not_found.png) |
 
-| Layer | Technology |
-|-------|------------|
-| Language | Python 3.12 |
-| PDF extraction | PyMuPDF |
-| Embeddings | Sentence Transformers — `all-MiniLM-L6-v2` (local, 384-dim) |
-| Vector database | ChromaDB (persistent, local) |
-| Backend API | FastAPI |
-| Frontend | Streamlit |
-| Answer generation | Groq (`llama-3.3-70b-versatile`) |
+---
 
-## Development status
+## Architecture
 
-- [x] **Stage 1** — Project skeleton, central config, API schemas, dev environment
-- [x] **Stage 2** — PDF text extraction + chunking
-- [x] **Stage 3** — Embeddings + ChromaDB vector store
-- [ ] **Stage 4** — RAG pipeline + LLM answer generation
-- [ ] **Stage 5** — FastAPI endpoints + Streamlit interface
-- [ ] **Stage 6** — Docs, screenshots, release
+```
+User
+ │  uploads PDF / asks a question
+ ▼
+Streamlit frontend (frontend/app.py)
+ │  HTTP
+ ▼
+FastAPI backend (backend/main.py)
+ │
+ ▼
+RAG pipeline (backend/rag_pipeline.py)
+ │
+ ├──► PyMuPDF (services/pdf_loader.py)      page-by-page text extraction
+ ├──► text_chunker.py                        800-char chunks, 150-char overlap
+ ├──► Sentence Transformers                  all-MiniLM-L6-v2, 384-dim vectors
+ ├──► ChromaDB (services/vector_store.py)    persistent local vector store
+ ├──► retrieval.py                           cosine-similarity nearest neighbours
+ └──► Groq API (services/llm_service.py)     llama-3.3-70b-versatile, grounded prompt
+ │
+ ▼
+Answer + source page references
+```
+
+```mermaid
+flowchart LR
+    A[User] --> B[Streamlit UI]
+    B -- HTTP --> C[FastAPI]
+    C --> D[RAG Pipeline]
+    D --> E[PyMuPDF<br/>extract]
+    E --> F[Chunker<br/>800/150]
+    F --> G[Embeddings<br/>MiniLM-384]
+    G --> H[(ChromaDB)]
+    D --> I[Retrieval<br/>top-4 cosine]
+    I --> J[Groq LLM<br/>grounded prompt]
+    J --> K[Answer +<br/>page sources]
+    K --> B
+```
+
+### The pipeline in one question
+
+When you ask *"What is a transformer architecture?"* the app:
+
+1. **Embeds your question** with the same model used for the document.
+2. **Retrieves** the 4 most similar chunks from ChromaDB (cosine similarity).
+3. **Guards**: if the best match scores below a similarity threshold, it
+   replies *"The document doesn't contain that information."* — no LLM call,
+   no hallucinated filler.
+4. **Generates**: otherwise it sends only those chunks + your question to the
+   LLM with a prompt that forbids answering from background knowledge.
+5. **Cites**: displays the answer with the pages each chunk came from.
+
+## How embeddings work in this implementation
+
+Text is converted into a point in a 384-dimensional vector space where
+**distance ≈ semantic similarity**:
+
+- `all-MiniLM-L6-v2` (Sentence Transformers) runs **locally on CPU** — no API
+  cost, no data leaving the machine.
+- Every chunk of the PDF is encoded into a normalized 384-float vector.
+- The user's question is encoded **with the same model** — text from two
+  different models lives in different vector spaces and cannot be compared.
+- Normalization (`normalize_embeddings=True`) places every vector on the unit
+  sphere, making cosine similarity a plain dot product and keeping scores
+  comparable across documents.
+
+Example: *"A neural network learns patterns from training data"* vs.
+*"Machine learning models are trained on datasets"* score ≈ 0.55 similarity;
+vs. *"I enjoy cooking pasta"* ≈ 0.09. That gap is what powers both retrieval
+and the not-found guard.
+
+## Why ChromaDB
+
+- **Purpose-built for this job**: stores vectors + the original chunk text +
+  metadata (doc id, page numbers, filename), and answers
+  "which stored vectors are nearest to this query vector" using an HNSW index
+  in cosine space — no manual similarity math.
+- **Persistent**: `chroma_db/` on disk survives restarts; re-opening the app
+  finds all previously indexed documents (verified in the test suite).
+- **Local & embedded**: no server, no account, no cloud dependency.
+- **Replace-on-reupload**: each document is identified by a content hash
+  (`doc_id`); re-uploading the same PDF replaces its old vectors instead of
+  duplicating them.
+
+## Setup
+
+Requires **Python 3.12** and a free [Groq API key](https://console.groq.com).
+
+```bash
+# 1. Clone and enter the project
+git clone https://github.com/HeetSoni26/PDF-RAG-Assistant.git
+cd PDF-RAG-Assistant
+
+# 2. Create a virtual environment
+python -m venv venv
+venv\Scripts\activate          # Windows  (Linux/macOS: source venv/bin/activate)
+
+# 3. Install dependencies (exact versions in requirements.txt)
+pip install -r requirements.txt
+
+# 4. Configure your Groq key
+copy .env.example .env         # then paste your key into .env
+```
+
+### Run
+
+Two terminals, from the project root:
+
+```bash
+# Terminal 1 — backend
+venv\Scripts\activate
+uvicorn backend.main:app --port 8000
+
+# Terminal 2 — frontend
+venv\Scripts\activate
+streamlit run frontend/app.py
+```
+
+Open [http://localhost:8501](http://localhost:8501), upload a PDF, wait for
+*"Processed ✓"*, and ask questions.
+
+> The first run downloads the embedding model (~90 MB, cached locally) and
+> ingesting a PDF takes a few seconds on CPU.
+
+## API reference
+
+| Method | Path | Body | Returns |
+|--------|------|------|---------|
+| GET | `/health` | — | `{"status": "ok"}` |
+| POST | `/upload` | multipart `file` (PDF) | `filename, doc_id, pages, chunks, success` |
+| POST | `/ask` | `{"question": "...", "doc_id": "...?"}` | `answer, sources[{page_number, snippet}]` |
+
+Interactive docs at `http://localhost:8000/docs` (auto-generated by FastAPI).
+
+## Testing
+
+```bash
+venv\Scripts\activate
+pytest tests/ -v
+```
+
+34 tests cover PDF extraction (corrupt / empty / password-protected /
+scanned inputs), chunking math (overlap, word integrity, page attribution),
+embedding sanity, store behaviour (replace-on-reupload, doc isolation,
+persistence), pipeline wiring (the LLM is stubbed — tests are free and
+deterministic), and the HTTP surface.
+
+## Design notes
+
+- **No RAG framework** — LangChain etc. hide exactly the parts worth
+  understanding; each step here is ~100 lines and readable.
+- **Honest fallback** — a similarity threshold (0.2) skips the LLM entirely
+  when the document can't answer, which is cheaper and more honest than
+  hoping the prompt keeps it grounded.
+- **Config in one place** — chunk size, overlap, top-k, models and thresholds
+  live in `backend/config.py`.
+
+## Limitations & future work
+
+- **No OCR** — scanned/image-only PDFs are rejected with a clear message.
+- Chunking is character-window based; heading-aware splitting would preserve
+  document structure better.
+- Retrieval is pure vector search; hybrid search + reranking would improve
+  precision on large documents.
+- `doc_id` scoping supports multiple documents; per-user auth and cloud
+  deployment are out of scope.
+
+---
+Built by [Heet Soni](https://github.com/HeetSoni26) · Python 3.12 · PyMuPDF ·
+Sentence Transformers · ChromaDB · FastAPI · Streamlit · Groq
