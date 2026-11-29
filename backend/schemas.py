@@ -36,6 +36,7 @@ class SourceRef(BaseModel):
 
     page_number: int
     page_end: int | None = None  # set when the chunk spans to a later page
+    similarity: float | None = None  # cosine similarity of the retrieved chunk
     snippet: str  # short excerpt of the retrieved chunk
 
 

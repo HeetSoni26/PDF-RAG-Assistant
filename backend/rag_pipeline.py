@@ -64,6 +64,7 @@ def ask(question: str, doc_id: str | None = None) -> dict:
             {
                 "page_number": hit.page_number,
                 "page_end": hit.page_end,
+                "similarity": hit.similarity,
                 "snippet": hit.text[:150].strip(),
             },
         )

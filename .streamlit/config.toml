@@ -1,0 +1,7 @@
+# Theme tokens lifted from the Lumen design (dark glass, violet/cyan accents).
+[theme]
+base = "dark"
+primaryColor = "#8B7CFF"
+backgroundColor = "#07080F"
+secondaryBackgroundColor = "#111326"
+textColor = "#E8E9F3"

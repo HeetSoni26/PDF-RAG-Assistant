@@ -31,8 +31,8 @@ app.add_middleware(
 
 @app.get("/health")
 def health() -> dict:
-    """Liveness probe — also our first automated check that the app runs."""
-    return {"status": "ok"}
+    """Liveness probe — also reports the configured model for the UI badge."""
+    return {"status": "ok", "model": config.GROQ_MODEL}
 
 
 @app.post("/upload", response_model=UploadResponse)

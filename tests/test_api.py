@@ -51,7 +51,9 @@ def upload_pdf(data: bytes, name: str = "doc.pdf") -> dict:
 
 
 def test_health():
-    assert client.get("/health").json() == {"status": "ok"}
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert "model" in body  # surfaced so the UI can show a live model badge
 
 
 def test_upload_rejects_non_pdf_extension():
