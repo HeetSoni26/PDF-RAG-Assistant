@@ -57,11 +57,15 @@ def ask(question: str, doc_id: str | None = None) -> dict:
     answer = llm_service.generate_answer(question, hits)
 
     # Distinct source pages, in reading order, with a short snippet each.
-    seen: dict[int, str] = {}
+    seen: dict[int, dict] = {}
     for hit in hits:
-        seen.setdefault(hit.page_number, hit.text[:150].strip())
-    sources = [
-        {"page_number": page, "snippet": snippet}
-        for page, snippet in sorted(seen.items())
-    ]
+        seen.setdefault(
+            hit.page_number,
+            {
+                "page_number": hit.page_number,
+                "page_end": hit.page_end,
+                "snippet": hit.text[:150].strip(),
+            },
+        )
+    sources = [seen[page] for page in sorted(seen)]
     return {"answer": answer, "sources": sources, "grounded": True}

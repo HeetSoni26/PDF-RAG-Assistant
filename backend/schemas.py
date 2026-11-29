@@ -35,6 +35,7 @@ class SourceRef(BaseModel):
     """One source citation shown under an answer."""
 
     page_number: int
+    page_end: int | None = None  # set when the chunk spans to a later page
     snippet: str  # short excerpt of the retrieved chunk
 
 

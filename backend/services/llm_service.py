@@ -50,10 +50,22 @@ def get_client() -> Groq:
     return _client
 
 
+def _page_label(page_number: int, page_end: int) -> str:
+    """One page -> 'Page 3'; a chunk spanning pages -> 'Pages 2-3'."""
+    if page_end > page_number:
+        return f"Pages {page_number}-{page_end}"
+    return f"Page {page_number}"
+
+
 def _build_context_block(contexts: list[RetrievedChunk]) -> str:
-    """Format retrieved chunks as a tagged context block the LLM can cite."""
+    """Format retrieved chunks as a tagged context block the LLM can cite.
+
+    Chunks may span page breaks, so the tag carries the full page range —
+    otherwise the LLM cites only a chunk's start page and the reference
+    points the user to the wrong page.
+    """
     return "\n\n".join(
-        f"[Page {c.page_number}]\n{c.text}" for c in contexts
+        f"[{_page_label(c.page_number, c.page_end)}]\n{c.text}" for c in contexts
     )
 
 

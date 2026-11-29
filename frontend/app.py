@@ -32,6 +32,14 @@ if "doc_name" not in st.session_state:
     st.session_state.doc_name = None
 
 
+def _page_label(source: dict) -> str:
+    """"Page 3", or "Pages 2-3" when the source chunk spans a page break."""
+    end = source.get("page_end")
+    if end and end > source["page_number"]:
+        return f"Pages {source['page_number']}–{end}"
+    return f"Page {source['page_number']}"
+
+
 def _error_detail(response: requests.Response) -> str:
     """Best-effort extraction of the FastAPI `detail` field."""
     try:
@@ -97,7 +105,7 @@ for msg in st.session_state.messages:
         if msg.get("sources"):
             with st.expander("📄 Sources used"):
                 for s in msg["sources"]:
-                    st.markdown(f"**Page {s['page_number']}** — {s['snippet']}…")
+                    st.markdown(f"**{_page_label(s)}** — {s['snippet']}…")
 
 question = st.chat_input("Ask something about the document…")
 if question:
@@ -133,4 +141,4 @@ if question:
         if sources:
             with st.expander("📄 Sources used"):
                 for s in sources:
-                    st.markdown(f"**Page {s['page_number']}** — {s['snippet']}…")
+                    st.markdown(f"**{_page_label(s)}** — {s['snippet']}…")
