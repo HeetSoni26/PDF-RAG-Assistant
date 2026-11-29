@@ -17,10 +17,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 # --- LLM / Groq -----------------------------------------------------------
-# Verified against Groq's docs at build time. If Groq renames the model,
-# this is the only line that needs to change.
+# Verified against the live API: GET https://api.groq.com/openai/v1/models
+# (docs pages can lag behind what a key can actually call — the authoritative
+# list is always the API itself). If Groq renames it again, this is the only
+# line that changes.
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 
 # --- Embeddings -----------------------------------------------------------
 # all-MiniLM-L6-v2: small, fast, 384-dimensional sentence embeddings.

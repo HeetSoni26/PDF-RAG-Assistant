@@ -8,9 +8,11 @@ Built as a hands-on implementation of the complete RAG pipeline
 (Retrieval-Augmented Generation) without a heavy RAG framework, so every
 component is inspectable and explainable.
 
-| Upload & ask | Honest fallback |
+| Grounded answer with sources | Honest fallback |
 |--------------|-----------------|
-| ![Upload screen](screenshots/01_upload_screen.png) | ![Guardrail answer](screenshots/02_guardrail_not_found.png) |
+| ![Answer with sources](screenshots/03_answer_with_sources.png) | ![Guardrail answer](screenshots/02_guardrail_not_found.png) |
+
+![Upload screen](screenshots/01_upload_screen.png)
 
 ---
 
@@ -33,7 +35,7 @@ RAG pipeline (backend/rag_pipeline.py)
  ├──► Sentence Transformers                  all-MiniLM-L6-v2, 384-dim vectors
  ├──► ChromaDB (services/vector_store.py)    persistent local vector store
  ├──► retrieval.py                           cosine-similarity nearest neighbours
- └──► Groq API (services/llm_service.py)     llama-3.3-70b-versatile, grounded prompt
+ └──► Groq API (services/llm_service.py)     openai/gpt-oss-120b, grounded prompt
  │
  ▼
 Answer + source page references
