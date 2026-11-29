@@ -78,6 +78,47 @@ def test_upload_rejects_empty_file():
     assert resp.status_code == 400
 
 
+def test_upload_rejects_oversized_file_with_413():
+    # One byte over the configured limit — the UI quotes the same 20 MB number,
+    # so the API error text must state it too.
+    oversized = b"x" * (config.MAX_UPLOAD_MB * 1024 * 1024 + 1)
+    resp = client.post(
+        "/upload", files={"file": ("big.pdf", oversized, "application/pdf")}
+    )
+    assert resp.status_code == 413
+    assert "20 MB" in resp.json()["detail"]
+
+
+def test_ask_generic_llm_failure_maps_to_502(monkeypatch):
+    upload_pdf(make_pdf([TRANSFORMER_TEXT]))
+
+    def failing_llm(question, contexts):
+        raise llm_service.LLMError("Groq request failed: connection reset")
+
+    monkeypatch.setattr(llm_service, "generate_answer", failing_llm)
+    resp = client.post(
+        "/ask", json={"question": "How do transformer models relate tokens?"}
+    )
+    assert resp.status_code == 502
+    assert "connection reset" in resp.json()["detail"]
+
+
+def test_ask_rate_limit_surfaces_meaningful_message(monkeypatch):
+    upload_pdf(make_pdf([TRANSFORMER_TEXT]))
+
+    def throttled_llm(question, contexts):
+        raise llm_service.LLMRateLimitError(
+            "Groq rate limit reached — wait a few seconds and ask again."
+        )
+
+    monkeypatch.setattr(llm_service, "generate_answer", throttled_llm)
+    resp = client.post(
+        "/ask", json={"question": "How do transformer models relate tokens?"}
+    )
+    assert resp.status_code == 502
+    assert "rate limit" in resp.json()["detail"].lower()
+
+
 def test_upload_valid_pdf_returns_counts_and_doc_id():
     body = upload_pdf(make_pdf([TRANSFORMER_TEXT]))
     assert body["success"] is True

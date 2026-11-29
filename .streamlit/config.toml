@@ -5,3 +5,7 @@ primaryColor = "#8B7CFF"
 backgroundColor = "#07080F"
 secondaryBackgroundColor = "#111326"
 textColor = "#E8E9F3"
+
+# Keep the UI's stated limit in sync with the backend (MAX_UPLOAD_MB = 20).
+[server]
+maxUploadSize = 20
