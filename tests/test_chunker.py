@@ -1,6 +1,6 @@
-"""Tests for chunking (Stage 2): window math, word integrity, overlap, page
-attribution, and pathological-input safety. Pure text in, chunks out — no PDFs
-needed, so these run instantly.
+"""Tests for chunking: window math, word integrity, overlap, page attribution,
+and pathological-input safety. Pure text in, chunks out; no PDFs needed, so
+these run instantly.
 """
 
 from backend.services.text_chunker import chunk_pages

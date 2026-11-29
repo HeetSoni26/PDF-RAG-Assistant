@@ -1,8 +1,8 @@
-"""Lumen UI — Streamlit frontend for the PDF RAG Assistant.
+"""Lumen UI: Streamlit frontend for the PDF RAG Assistant.
 
 Visual language carried over from the saved 'Lumen' design: near-black
 background with violet/cyan glows, glassy cards, Space Grotesk / Inter /
-JetBrains Mono, page-source cards with cosine bars. Behaviour is unchanged:
+JetBrains Mono, page-source cards with cosine bars. Behavior is unchanged:
 sidebar upload -> POST /upload, chat -> POST /ask with grounded sources.
 
 Streamlit can't reproduce the design's three-column layout literally, so the
@@ -145,7 +145,7 @@ def _backend_model() -> str:
 
 
 def _page_label(source: dict) -> str:
-    """"Page 3", or "Pages 2-3" when the source chunk spans a page break."""
+    """Page label: "Page 3", or "Pages 2-3" for a chunk spanning a break."""
     end = source.get("page_end")
     if end and end > source["page_number"]:
         return f"Pages {source['page_number']}–{end}"
@@ -174,7 +174,7 @@ LOGO_SVG = (
 )
 
 SUGGESTIONS = [
-    "Summarise this document",
+    "Summarize this document",
     "What are the key takeaways?",
     "What methodology is described?",
 ]
@@ -276,7 +276,7 @@ with head_r:
     )
 
 def _render_sources(sources: list[dict]) -> None:
-    """Page-source cards with cosine bars — the folded-in Retrieval Inspector."""
+    """Page-source cards with cosine bars (the folded-in Retrieval Inspector)."""
     cols = st.columns(len(sources))
     for col, s in zip(cols, sources):
         sim = s.get("similarity") or 0.0
@@ -296,7 +296,7 @@ def _render_sources(sources: list[dict]) -> None:
 if not st.session_state.messages:
     st.markdown(
         '<div style="margin-top:28px;color:var(--dim);font-size:14px;">'
-        "Upload a PDF in the sidebar to get started — answers cite the pages they came from."
+        "Upload a PDF in the sidebar to get started. Answers cite the pages they came from."
         "</div>",
         unsafe_allow_html=True,
     )
@@ -336,10 +336,10 @@ if question:
                     data = resp.json()
                     content, sources = data["answer"], data["sources"]
                 else:
-                    content, sources = f"⚠️ {_error_detail(resp)}", []
+                    content, sources = f"Error: {_error_detail(resp)}", []
             except requests.ConnectionError:
                 content, sources = (
-                    "⚠️ Cannot reach the backend. Is FastAPI running on port 8000?",
+                    "Error: cannot reach the backend. Is FastAPI running on port 8000?",
                     [],
                 )
 

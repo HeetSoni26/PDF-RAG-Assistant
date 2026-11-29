@@ -1,8 +1,8 @@
 """Central configuration for the PDF RAG Assistant.
 
-Every tunable in the pipeline lives here — exactly one place to look and one
-place to change when we adjust behaviour. All other modules import from this
-file instead of hard-coding values.
+Every tunable in the pipeline lives in this file: one place to look and one
+place to change. All other modules import from here instead of hard-coding
+values.
 """
 
 import os
@@ -18,7 +18,7 @@ load_dotenv(BASE_DIR / ".env")
 
 # --- LLM / Groq -----------------------------------------------------------
 # Verified against the live API: GET https://api.groq.com/openai/v1/models
-# (docs pages can lag behind what a key can actually call — the authoritative
+# (docs pages can lag behind what a key can actually call; the authoritative
 # list is always the API itself). If Groq renames it again, this is the only
 # line that changes.
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
@@ -26,9 +26,9 @@ GROQ_MODEL = "openai/gpt-oss-120b"
 
 # --- Embeddings -----------------------------------------------------------
 # all-MiniLM-L6-v2: small, fast, 384-dimensional sentence embeddings.
-# Runs locally on CPU — no API call, no cost, and the same model must be used
-# for both document chunks and user questions (they must live in the same
-# vector space to be comparable).
+# Runs locally on CPU (no API call, no cost). The same model must embed both
+# document chunks and user questions: vectors from different models live in
+# different vector spaces and cannot be compared.
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 EMBEDDING_DIM = 384
 

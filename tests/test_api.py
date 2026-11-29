@@ -1,4 +1,4 @@
-"""Stage 5 tests: the HTTP surface.
+"""Tests for the HTTP surface.
 
 FastAPI TestClient exercises the real endpoints end to end (with a throwaway
 vector store and a stubbed LLM), proving routing, validation, error mapping,
@@ -79,7 +79,7 @@ def test_upload_rejects_empty_file():
 
 
 def test_upload_rejects_oversized_file_with_413():
-    # One byte over the configured limit — the UI quotes the same 20 MB number,
+    # One byte over the configured limit; the UI quotes the same 20 MB number,
     # so the API error text must state it too.
     oversized = b"x" * (config.MAX_UPLOAD_MB * 1024 * 1024 + 1)
     resp = client.post(
@@ -108,7 +108,7 @@ def test_ask_rate_limit_surfaces_meaningful_message(monkeypatch):
 
     def throttled_llm(question, contexts):
         raise llm_service.LLMRateLimitError(
-            "Groq rate limit reached — wait a few seconds and ask again."
+            "Groq rate limit reached. Wait a few seconds and ask again."
         )
 
     monkeypatch.setattr(llm_service, "generate_answer", throttled_llm)

@@ -1,14 +1,14 @@
-"""PDF text extraction service (Stage 2).
+"""PDF text extraction service.
 
 Opens a PDF from raw bytes and pulls out its text one page at a time.
 Page-by-page extraction is what makes source citations possible later: every
 chunk inherits the page number of the text it came from, so an answer can say
 "Source: page 12".
 
-We accept bytes rather than a file path because that is exactly what FastAPI
-hands us for an uploaded file — and it makes the function trivial to test.
+Functions take bytes rather than a file path: that is exactly what FastAPI
+hands us for an uploaded file, and it makes the function trivial to test.
 
-Library errors are normalised into our own exception types so the rest of the
+Library errors are normalized into our own exception types so the rest of the
 app (and the user) never sees raw PyMuPDF internals.
 """
 
@@ -29,7 +29,7 @@ class InvalidPDFError(PDFExtractionError):
 
 
 class EmptyPDFError(PDFExtractionError):
-    """Valid PDF, but no extractable text — likely scanned images.
+    """Valid PDF, but no extractable text (likely scanned images).
     OCR is out of scope for v1, so we stop with a clear message."""
 
 
@@ -80,7 +80,7 @@ def extract_pages(data: bytes) -> list[PageText]:
 
     if not pages:
         raise EmptyPDFError(
-            "No extractable text found — this PDF is probably scanned images. "
+            "No extractable text found. This PDF is probably scanned images; "
             "OCR is not supported in this version."
         )
     return pages

@@ -1,7 +1,7 @@
-"""Stage 3 tests: embeddings, vector store, retrieval, persistence.
+"""Tests for embeddings, the vector store, retrieval, and persistence.
 
 These hit the real embedding model (cached locally after the first download)
-and a throwaway ChromaDB directory per test — nothing leaks into chroma_db/.
+and a throwaway ChromaDB directory per test; nothing leaks into chroma_db/.
 """
 
 import pytest

@@ -1,4 +1,4 @@
-"""ChromaDB vector store (Stage 3).
+"""ChromaDB vector store.
 
 Persists chunk embeddings together with their text and metadata in a local
 ChromaDB directory, so the index survives application restarts and grows

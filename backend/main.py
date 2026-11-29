@@ -1,4 +1,4 @@
-"""FastAPI entry point (Stage 5).
+"""FastAPI entry point.
 
 Three endpoints:
   GET  /health  liveness probe
@@ -6,8 +6,8 @@ Three endpoints:
   POST /ask     JSON question -> retrieval + LLM -> answer with sources
 
 Domain errors (bad PDF, scanned PDF, missing Groq key, LLM failures) are
-mapped to explicit HTTP status codes here — the pipeline raises, the API
-translates, the frontend just reads `detail`.
+mapped to explicit HTTP status codes here: the pipeline raises, the API
+translates, and the frontend only reads `detail`.
 """
 
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -31,12 +31,13 @@ app.add_middleware(
 
 @app.get("/health")
 def health() -> dict:
-    """Liveness probe — also reports the configured model for the UI badge."""
+    """Liveness probe; also reports the configured model for the UI badge."""
     return {"status": "ok", "model": config.GROQ_MODEL}
 
 
 @app.post("/upload", response_model=UploadResponse)
 async def upload(file: UploadFile) -> UploadResponse:
+    """Ingest a PDF: extract, chunk, embed, store. Returns counts + doc id."""
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
     data = await file.read()
@@ -56,6 +57,7 @@ async def upload(file: UploadFile) -> UploadResponse:
 
 @app.post("/ask", response_model=QueryResponse)
 async def ask_endpoint(req: QueryRequest) -> QueryResponse:
+    """Answer a question from the stored document(s)."""
     try:
         result = rag_pipeline.ask(req.question, doc_id=req.doc_id)
     except llm_service.LLMNotConfiguredError as exc:

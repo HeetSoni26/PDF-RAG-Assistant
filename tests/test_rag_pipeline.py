@@ -1,7 +1,7 @@
-"""Stage 4 tests: full pipeline wiring.
+"""Tests for the full pipeline wiring.
 
 The LLM boundary is stubbed (monkeypatched) so tests are fast, free, and
-deterministic — we are verifying OUR wiring: ingest math, the similarity
+deterministic. We are verifying our own wiring: ingest math, the similarity
 guard, source assembly, and that the LLM is only called when it should be.
 """
 
@@ -29,7 +29,7 @@ def make_pdf(page_texts: list[str]) -> bytes:
         page = doc.new_page()
         if text:
             # insert_textbox WRAPS long text. (insert_text silently drops
-            # anything past the page width — real PDFs wrap, fixtures must too.)
+            # anything past the page width; real PDFs wrap, fixtures must too.)
             leftover = page.insert_textbox(
                 pymupdf.Rect(72, 72, 540, 720), text, fontsize=11
             )

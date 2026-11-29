@@ -1,7 +1,7 @@
-"""Retrieval layer (Stage 3) — the "R" of RAG.
+"""Retrieval layer: the "R" of RAG.
 
 Glue between the user's question and the vector store:
-  1. embed the question with the SAME model that embedded the chunks
+  1. embed the question with the same model that embedded the chunks
   2. ask ChromaDB for the nearest neighbours
   3. return ready-to-use hits (text + page refs + similarity)
 

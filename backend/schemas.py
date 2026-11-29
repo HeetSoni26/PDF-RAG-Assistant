@@ -13,7 +13,7 @@ class UploadResponse(BaseModel):
     """Returned after a successful (or failed) PDF upload/ingest."""
 
     filename: str
-    doc_id: str  # content-hash identity — the frontend sends this back on /ask
+    doc_id: str  # content-hash identity; the frontend sends this back on /ask
     pages: int = 0
     chunks: int = 0
     success: bool

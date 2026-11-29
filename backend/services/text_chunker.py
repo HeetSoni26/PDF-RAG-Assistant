@@ -1,4 +1,4 @@
-"""Text chunking service (Stage 2).
+"""Text chunking service.
 
 Splits extracted page text into overlapping ~800-character chunks.
 
@@ -28,7 +28,7 @@ from backend.services.pdf_loader import PageText
 @dataclass(frozen=True)
 class Chunk:
     doc_id: str
-    chunk_id: str     # "{doc_id}_{index}" — unique across the whole store
+    chunk_id: str     # "{doc_id}_{index}", unique across the whole store
     text: str
     page_number: int  # page of the chunk's first word (1-based)
     page_end: int     # page of the chunk's last word (>= page_number)

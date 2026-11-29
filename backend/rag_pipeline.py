@@ -1,4 +1,4 @@
-"""RAG pipeline orchestrator (Stage 4).
+"""RAG pipeline orchestrator.
 
 The two top-level operations of the whole application:
 
@@ -20,7 +20,7 @@ from backend.services.retrieval import retrieve
 from backend.services.text_chunker import chunk_pages
 from backend.services.vector_store import add_chunks
 
-# The canned reply when retrieval finds nothing relevant — matches the phrase
+# The canned reply when retrieval finds nothing relevant. Matches the phrase
 # the LLM is instructed to use, so the UX is consistent either way.
 NOT_FOUND = "The document doesn't contain that information."
 
@@ -47,8 +47,8 @@ def ask(question: str, doc_id: str | None = None) -> dict:
     """Answer a question from the stored document(s).
 
     Guard rail: if the best hit's similarity is below MIN_SIMILARITY, the
-    document almost certainly can't answer — we return the canned "not found"
-    WITHOUT calling the LLM (saves latency, tokens, and hallucination risk).
+    document almost certainly can't answer. Return the canned "not found"
+    without calling the LLM (saves latency, tokens, and hallucination risk).
     """
     hits = retrieve(question, doc_id=doc_id)
     if not hits or hits[0].similarity < config.MIN_SIMILARITY:

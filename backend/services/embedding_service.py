@@ -1,8 +1,8 @@
-"""Embedding service (Stage 3).
+"""Embedding service.
 
 Converts text into 384-dimensional vectors with all-MiniLM-L6-v2, running
-locally on CPU. The SAME model must embed both document chunks and user
-questions — text from two different models lives in different vector spaces
+locally on CPU. The same model must embed both document chunks and user
+questions: text from two different models lives in different vector spaces
 and cannot be compared.
 
 The model is a lazy process-wide singleton: the first call loads (or, on the

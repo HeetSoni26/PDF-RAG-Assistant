@@ -1,4 +1,4 @@
-"""Tests for PDF extraction (Stage 2).
+"""Tests for PDF extraction.
 
 The fixture PDFs are generated on the fly with PyMuPDF itself, so the suite
 is fully self-contained: deterministic, no binary blobs committed to git.
@@ -14,7 +14,7 @@ from backend.services.pdf_loader import (
     extract_pages,
 )
 
-# Page 3 is intentionally empty — in a real PDF that's what a scanned or
+# Page 3 is intentionally empty: in a real PDF that's what a scanned or
 # image-only page looks like to the text extractor.
 PAGE_TEXTS = [
     "Alpha page: artificial intelligence is the study of intelligent agents.",
