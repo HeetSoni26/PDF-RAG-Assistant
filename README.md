@@ -8,6 +8,33 @@ Built as a hands-on implementation of the complete RAG pipeline
 (Retrieval-Augmented Generation) without a heavy RAG framework, so every
 component is inspectable and explainable.
 
+## The problem it solves
+
+LLMs are fluent but unreliable about documents they have never seen — they
+answer from memory, invent details, and cannot point to where an answer came
+from. Uploading a PDF to a chat window does not fix that. This project
+retrieves the relevant passages from *your* document first, then lets the
+LLM compose an answer strictly from them, and shows you the exact pages used.
+If the document cannot answer a question, the app says so instead of guessing.
+
+## Features
+
+- **PDF upload & indexing** — page-by-page text extraction (PyMuPDF), 800-char
+  chunks with 150-char overlap, indexed with page metadata
+- **Local embeddings** — `all-MiniLM-L6-v2` runs on your CPU; text never
+  leaves the machine until the final LLM call
+- **Persistent vector store** — ChromaDB keeps the index on disk across
+  restarts; re-uploading a PDF replaces its vectors, never duplicates
+- **Grounded answers** — the LLM sees only the retrieved chunks and is
+  instructed to answer exclusively from them
+- **Relevance guard** — if retrieval scores below a 0.2 cosine threshold, the
+  app refuses to answer rather than invent
+- **Page-level citations** — every answer carries source cards with page
+  ranges and per-chunk cosine similarity
+- **REST API** — typed FastAPI endpoints with interactive docs at `/docs`
+- **Tested** — 39 automated tests over extraction, chunking, embeddings,
+  store semantics, pipeline wiring and HTTP behaviour
+
 | Grounded answer with sources | Honest fallback |
 |--------------|-----------------|
 | ![Answer with sources](screenshots/03_answer_with_sources.png) | ![Guardrail answer](screenshots/02_guardrail_not_found.png) |
