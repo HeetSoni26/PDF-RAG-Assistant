@@ -51,6 +51,22 @@ def test_page_attribution_across_page_breaks():
     assert len({c.text for c in chunks}) == len(chunks)
 
 
+def test_chunk_can_span_three_or_more_pages():
+    # Three short pages: together under CHUNK_SIZE, so one chunk covers all
+    # three and must report the full page range, not just its start page.
+    pages = pages_from(
+        [
+            "alpha topic begins on the first page",
+            "beta topic continues on the second page",
+            "gamma topic ends on the third page",
+        ]
+    )
+    chunks = chunk_pages(pages, doc_id="d")
+    assert len(chunks) == 1
+    assert chunks[0].page_number == 1
+    assert chunks[0].page_end == 3
+
+
 def test_whitespace_pages_produce_no_chunks():
     assert chunk_pages(pages_from(["   ", "\n\t"]), doc_id="d") == []
 

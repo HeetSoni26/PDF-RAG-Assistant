@@ -97,6 +97,29 @@ def test_grounded_question_calls_llm_and_assembles_sources(monkeypatch):
     assert all(s["snippet"] for s in result["sources"])
 
 
+def test_sources_carry_page_ranges_and_similarity(monkeypatch):
+    # Two short pages, ingested as one document: the grounding question must
+    # return sources with complete provenance (start page, end page, score).
+    pipeline.ingest_pdf(
+        make_pdf(
+            [
+                "Attention mechanisms relate tokens across the sequence. " * 8,
+                "Feed-forward layers transform each position independently. " * 8,
+            ]
+        ),
+        "doc.pdf",
+    )
+    monkeypatch.setattr(llm_service, "generate_answer", lambda q, c: "STUB")
+    result = pipeline.ask("How does attention relate tokens?")
+    assert result["grounded"] is True
+    assert result["sources"], "grounded answers must carry sources"
+    for source in result["sources"]:
+        assert source["page_number"] >= 1
+        assert source["page_end"] >= source["page_number"]
+        assert 0.0 <= source["similarity"] <= 1.0
+        assert source["snippet"]
+
+
 def test_ask_on_empty_store_needs_no_llm(monkeypatch):
     monkeypatch.setattr(llm_service, "generate_answer", lambda *a: "X")
     result = pipeline.ask("anything at all")

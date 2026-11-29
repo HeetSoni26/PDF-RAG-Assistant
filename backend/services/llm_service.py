@@ -38,6 +38,10 @@ class LLMNotConfiguredError(LLMError):
     """GROQ_API_KEY is missing — the caller should show a setup hint."""
 
 
+class LLMRateLimitError(LLMError):
+    """Groq returned HTTP 429 — too many requests in a short window."""
+
+
 def get_client() -> Groq:
     """Create the Groq client once per process, requiring an API key."""
     global _client
@@ -88,5 +92,12 @@ def generate_answer(question: str, contexts: list[RetrievedChunk]) -> str:
     except LLMError:
         raise
     except Exception as exc:  # normalise SDK/network errors
+        text = str(exc)
+        if "429" in text or "rate limit" in text.lower():
+            # No automatic retry: the provider knows its own recovery window,
+            # and silently re-firing requests would deepen the throttling.
+            raise LLMRateLimitError(
+                "Groq rate limit reached — wait a few seconds and ask again."
+            ) from exc
         raise LLMError(f"Groq request failed: {exc}") from exc
     return response.choices[0].message.content or ""
